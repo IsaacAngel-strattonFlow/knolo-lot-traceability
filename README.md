@@ -20,22 +20,29 @@ model and is excluded.
 
 ## Reproduce
 
-Extract [the source bundle](Knolo-Lot-Traceability.tar.gz) and run these commands in the extracted directory. Requires Node.js 20 or newer and npm. The lockfile pins Knolo Box 0.1.2,
-CLI 6.2.11, MCP 0.2.4 and the MCP client SDK.
+Download and extract the [reviewed source bundle](https://github.com/IsaacAngel-strattonFlow/knolo-lot-traceability/blob/main/Knolo-Lot-Traceability-v2.tar.gz).
+Run these commands from the extracted directory with Node.js 20 or newer and npm.
+The lockfile pins Knolo Box 0.1.2, CLI 6.2.11, MCP 0.2.4 and the MCP client SDK.
 
 ```sh
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 ```
 
 The smoke test rebuilds the image in a temporary directory, mounts it on the
 read-only Knolo MCP server and searches for `AX17`. It checks retrieval of
 the dispatch, receiving and transfer evidence and tests that querying `BX18`
-stays separate. It exports a redacted receipt, runs `knolo receipt verify`
+stays separate. It retrieves the journals at the pinned state root and
+recomputes the balances from dispatch, receipt and transfer rows. The
+reconciliation tests cover partial receipts, exact lot IDs, duplicate records,
+destination mismatches and impossible quantities. This is an end-of-day
+snapshot and the transfer rows already describe acceptance at that cutoff.
+
+The smoke test exports a redacted receipt, runs `knolo receipt verify`
 and `knolo receipt cite`, and checks that verification refuses an image with
 one changed byte. It also verifies the committed receipt and checks that the
-rebuild has the same image bytes. To regenerate the published examples, run
-`npm run demo`.
+rebuild has the same image bytes. To generate a new set of receipts for
+inspection, run `npm run demo`. It writes them under `verification/`.
 
 A reviewer can replay the recorded evidence directly.
 
@@ -55,10 +62,12 @@ npx --no-install knolo receipt cite search.receipt.json --pack skills.v5
   and `integrity: record-and-replay`.
 - [Citation output](search.cite.json) binds the bundle to the
   same image and state root.
-- The [source bundle](Knolo-Lot-Traceability.tar.gz) contains the synthetic source records and smoke test.
+- The [original submission bundle](https://github.com/IsaacAngel-strattonFlow/knolo-lot-traceability/blob/3f9244555b61cacd6f268cb789f5cee2c5571fcb/Knolo-Lot-Traceability.tar.gz) preserves the
+  submitted source records and smoke test.
 
 A receipt verifies retrieval and integrity against the pinned image. The
-inventory totals above are an interpretation of the cited records.
+inventory totals above are computed from the synthetic records retrieved from
+the image.
 
 ## License and authorship
 
